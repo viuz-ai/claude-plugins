@@ -21,10 +21,10 @@ If the member wrote the script, `viuz_save_reel_script` saves it as written. It 
 
 ## Change a script
 
-1. `viuz_preview_reel_script_change` with the instruction. It returns before and after for every changed field and a preview token. It changes nothing.
+1. `viuz_preview_reel_script_change` with the instruction. It returns before and after for every changed field and a `preview_id`. It changes nothing.
 2. Show the member every before and after exactly as returned and ask them to confirm.
-3. Only after a clear yes, `viuz_apply_reel_script_change` with the same script, proposed values and preview token.
-4. `viuz_undo_reel_script_change` puts it back within 24 hours, only when the member asks.
+3. Only after a clear yes, `viuz_apply_reel_script_change` with the same script, proposed values and `preview_id`, plus `confirm: true`.
+4. `viuz_undo_reel_script_change` puts it back within 24 hours, with the `change_id` the apply gave, only when the member asks.
 
 ## After the member films
 

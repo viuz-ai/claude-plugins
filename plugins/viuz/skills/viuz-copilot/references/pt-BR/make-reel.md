@@ -21,10 +21,10 @@ Se o membro escreveu o roteiro, `viuz_save_reel_script` salva do jeito que está
 
 ## Mudar um roteiro
 
-1. `viuz_preview_reel_script_change` com a instrução. Devolve o antes e o depois de cada campo alterado e um token de prévia. Não muda nada.
+1. `viuz_preview_reel_script_change` com a instrução. Devolve o antes e o depois de cada campo alterado e um `preview_id`. Não muda nada.
 2. Mostre ao membro cada antes e depois exatamente como veio e peça para confirmar.
-3. Só depois de um sim claro, `viuz_apply_reel_script_change` com o mesmo roteiro, os valores propostos e o token de prévia.
-4. `viuz_undo_reel_script_change` desfaz em até 24 horas, só quando o membro pedir.
+3. Só depois de um sim claro, `viuz_apply_reel_script_change` com o mesmo roteiro, os valores propostos e o `preview_id`, mais `confirm: true`.
+4. `viuz_undo_reel_script_change` desfaz em até 24 horas, com o `change_id` que a aplicação deu, só quando o membro pedir.
 
 ## Depois que o membro gravar
 

@@ -19,7 +19,7 @@ Esta skill vem no plugin do Viuz, junto com o conector do Viuz. Se o membro adic
 Quando o membro pede um post, um carrossel, uma imagem única ou um story, há três caminhos. Pergunte qual, a menos que ele já tenha dito:
 
 - **O Viuz faz a arte.** O Viuz desenha o post nos designs novos (tipografia na paleta e nas fontes da marca). Gasta uma geração do plano. Leia `references/pt-BR/make-post.md`.
-- **Você faz a arte.** O Viuz escreve a estratégia (`viuz_get_brief`), você cria as imagens e depois envia. Não gasta geração. Leia `references/pt-BR/outside-images.md`.
+- **Você faz a arte.** O Viuz escreve a estratégia (`viuz_write_brief`), você cria as imagens e depois envia. Não gasta geração. Leia `references/pt-BR/outside-images.md`.
 - **Imagens de outra ferramenta.** O membro criou as imagens em outro lugar (um modelo de imagem, Canva, Figma, a câmera). Envie do mesmo jeito. Leia `references/pt-BR/outside-images.md`.
 
 Misturar é normal: um carrossel desenhado pelo Viuz com uma imagem de fora no lugar de um slide é um caminho suportado (`references/pt-BR/outside-images.md`).
@@ -45,7 +45,7 @@ O Planejamento da semana é a estratégia do membro virada em vagas. Veja os det
 - `viuz_get_plan` lê as semanas e os itens. `viuz_get_next_to_make` diz o que fazer a seguir. Sugira a partir do planejamento antes de inventar temas.
 - Cada item do planejamento tem uma frente de resultado: alcance, seguidores ou vendas. Use isso para moldar o gancho e a chamada para ação.
 - Um post fora do planejamento é normal. Pergunte o que o post deve fazer pelo membro (alcance, seguidores, vendas) se não estiver óbvio, e molde a chamada para ação a isso. Se ele quiser o post no planejamento, adicione um item com `viuz_preview_plan_change` e depois `viuz_apply_plan_change`.
-- `viuz_create_draft` aceita `plan_item_id` para ligar um rascunho a um item do planejamento. `viuz_generate_post` também aceita `plan_item_id` em qualquer formato. Um post feito com `viuz_create_draft` ou `viuz_generate_post` fora do planejamento entra por padrão na semana dele (`add_to_plan`, com um recibo para desfazer); pergunte o objetivo ao membro antes.
+- `viuz_create_draft` aceita `plan_item_id` para ligar um rascunho a um item do planejamento. `viuz_generate_post` também aceita `plan_item_id` em qualquer formato. Um post feito com `viuz_create_draft` ou `viuz_generate_post` fora do planejamento entra por padrão na semana dele (`add_to_plan`, com um `change_id` para desfazer); pergunte o objetivo ao membro antes.
 - Se o membro não quer o post no planejamento, passe `add_to_plan: false`.
 
 ## Quando perguntar e quando agir
@@ -71,13 +71,13 @@ Para uma ferramenta que gasta do plano do membro, diga o custo nos termos dele, 
 | `viuz_regenerate_page` | Nada numa página só de tipografia (design com imagens não é oferecido a membros) |
 | `viuz_edit_page` | Nada (muda só palavras) |
 | `viuz_generate_reel_script` | Um dos roteiros de Reel do mês |
-| `viuz_get_brief` | Nada do plano: uma chamada no orçamento da marca de 30 briefs por hora. Nunca pergunte sobre custo |
+| `viuz_write_brief` | Nada do plano: uma chamada no orçamento da marca de 30 briefs por hora. Nunca pergunte sobre custo |
 | `viuz_suggest_caption` | Nada do plano: uma chamada no orçamento da marca de 30 sugestões por hora. Nunca pergunte sobre custo |
 | `viuz_review_reel_script`, `viuz_preview_reel_script_change` | Nada do plano: uma chamada cada no orçamento de edição por hora do roteiro, nada salvo. Nunca pergunte sobre custo |
 
 Regras para ferramentas que gastam:
 
-- `viuz_get_brief`, `viuz_suggest_caption`, `viuz_review_reel_script` e `viuz_preview_reel_script_change` não gastam nada do plano do membro: chame sem perguntar sobre custo e sem `confirm_spend`. Perguntar ali transforma um post em três perguntas.
+- `viuz_write_brief`, `viuz_suggest_caption`, `viuz_review_reel_script` e `viuz_preview_reel_script_change` não gastam nada do plano do membro: chame sem perguntar sobre custo e sem `confirm_spend`. Perguntar ali transforma um post em três perguntas.
 - As ferramentas que gastam do plano aceitam `confirm_spend`. Envie `confirm_spend: true` só depois que o membro concordou com aquele custo nesta conversa. Uma chamada sem ele pode responder `confirmation_required` (ou `choice_required` num roteiro de Reel) com o custo e os `retry_arguments` exatos, sem gastar nada: diga o custo ao membro e, só depois de um sim, chame de novo com exatamente esses argumentos. Repetir com a mesma `idempotency_key` depois de um timeout nunca pergunta de novo.
 - Envie sua própria `idempotency_key` em toda ferramenta de escrita que tem o campo. Reutilize a mesma chave só para repetir a mesma chamada depois de um erro ou timeout. Use chave nova só para outro item que o membro pediu, nunca para corrigir ou acrescentar a um que você já fez.
 - Faça uma chamada por post ou imagem que o membro pediu.
@@ -87,8 +87,10 @@ Regras para ferramentas que gastam:
 ## Publicação
 
 - **Redes.** O Viuz publica só no Instagram, TikTok, Threads, X e LinkedIn (perfil pessoal, não Página de empresa). Facebook, YouTube e qualquer outra rede não são suportados: diga isso com clareza, ofereça uma das cinco e nunca sugira conectar uma rede não suportada. Uma rede suportada que a marca ainda não conectou é outro caso: o membro conecta em Conexões, no Viuz.
-- **Padrão: `viuz_prepare_schedule`.** Cria uma proposta que o membro revisa e aprova no Viuz. Entregue o `review_url` e depois consulte `viuz_get_schedule_intent`. Nunca diga que o post está agendado antes de ele informar `applied`.
+- **Padrão: `viuz_prepare_schedule`.** Cria uma proposta que o membro revisa e aprova no Viuz. Ela recebe `local_time` (o horário de relógio do membro, `AAAA-MM-DDTHH:mm`) e `timezone`. Entregue o `review_url` e depois consulte `viuz_get_schedule_proposal` com o `proposal_id` que ela devolveu. Nunca diga que o post está agendado antes de ele informar `applied`.
 - **Só se o membro pedir explicitamente para publicar direto:** `viuz_schedule_post` (em um horário) ou `viuz_publish_now` (agora, sem janela para cancelar). Antes, confirme com o membro, nesta conversa, o post exato, as contas e o horário. Passe `expected_updated_at` vindo de `viuz_get_post`. Pergunte o fuso horário IANA do membro; nunca deduza pela sua máquina. Um agendamento precisa estar pelo menos 15 minutos à frente.
+- **Mover um agendamento, se `viuz_schedule_post` listar `mode`.** Para mudar o horário de um post já agendado, chame `viuz_schedule_post` de novo com `mode: "move"`, as mesmas contas e o novo `local_time`; nunca cancele e agende outra vez. Só se move um agendamento a mais de 15 minutos de distância. O membro recebe um recibo a cada mudança, por isso o limite é de 20 mudanças por dia por marca: `move_cap_reached` é um fato para repassar, não uma falha para tentar de novo. No TikTok, envie `tiktok.privacy_level` de novo; as escolhas de interação que o membro já fez continuam como estavam.
+- `viuz_list_schedule` mostra cada agendamento com o `title` do post; leia antes de mover ou cancelar, para citar o post certo.
 - `viuz_approve_schedule_proposals` aprova propostas, só quando o membro pedir. `viuz_cancel_schedule` cancela um agendamento; `viuz_withdraw_schedule_proposal` retira uma proposta que ainda espera. Confirme antes.
 - O TikTok nunca é publicado direto daqui; o Viuz responde com um link para o membro concluir. Stories vão só para o Instagram. Posts de texto vão só para X, LinkedIn e Threads.
 - A recusa de uma checagem de plataforma (conteúdo duplicado, limite diário, janela fechada) é um fato a repassar, não uma falha para contornar com novas tentativas.
@@ -110,10 +112,11 @@ Quando o membro compartilha material da marca (guias, fatos do produto, um docum
 ## Corrigir erros
 
 - Um rascunho errado: `viuz_delete_draft`, depois que o membro confirmar. Nunca renomeie para esconder. Um post publicado ou agendado não pode ser apagado assim.
-- Legendas ou rótulo de um rascunho: `viuz_update_draft`, com `expected_updated_at` de `viuz_get_post`.
-- Todo post que o Viuz gera tem páginas, não slides (`viuz_get_post` mostra `render_engine: "html"`). Mude as palavras com `viuz_get_page` e depois `viuz_edit_page` (não gasta nada); refaça uma página com `viuz_regenerate_page`; mude a ordem das páginas ou remova uma com `viuz_edit_slides`; veja `references/pt-BR/make-post.md`. Um post feito antes dos designs novos é só leitura: `viuz_get_post` diz `frozen: true` e `replicable`; para refazê-lo, ofereça `viuz_generate_post` com `html_mode: "replicate"` e `source_post_id` (uma geração, depois de um sim). Para trocar o design de um post pronto não há troca: depois de um sim, crie um post NOVO com outro `html_template_key` de `viuz_list_templates` `html_designs` (uma geração). Enquanto um post é feito, espere o `retry_after_seconds` que a resposta dá entre as leituras de `viuz_get_post`.
+- Legendas ou rótulo de um rascunho: `viuz_update_draft`, com `expected_updated_at` de `viuz_get_post`. Ele também corrige a legenda de um post agendado que publica daqui a mais de 30 minutos; o que sai é o texto editado. Dentro de 30 minutos, ou com o post publicando ou publicado, é recusado: diga ao membro para editar no Viuz.
+- Todo post que o Viuz gera tem páginas, não slides (`viuz_get_post` mostra `render_engine: "html"`). Mude as palavras com `viuz_get_page` e depois `viuz_edit_page` (não gasta nada), troque uma foto de uma página por outra da biblioteca ou volte a uma versão anterior da página (veja `references/pt-BR/make-post.md`); refaça uma página com `viuz_regenerate_page`; mude a ordem das páginas ou remova uma com `viuz_edit_slides`; veja `references/pt-BR/make-post.md`. Um post feito antes dos designs novos é só leitura: `viuz_get_post` diz `frozen: true` e `replicable`; para refazê-lo, ofereça `viuz_generate_post` com `html_mode: "replicate"` e `source_post_id` (uma geração, depois de um sim). Para trocar o design de um post pronto não há troca: depois de um sim, crie um post NOVO com outro `html_template_key` de `viuz_list_templates` `html_designs` (uma geração). Enquanto um post é feito, espere o `retry_after_seconds` que a resposta dá entre as leituras de `viuz_get_post`.
 - Páginas de um post não publicado (a ordem, remover uma, acrescentar uma imagem enviada como página): `viuz_edit_slides`. Veja `references/pt-BR/outside-images.md`.
-- Mudanças de planejamento, estratégia, perfil e roteiro de Reel têm um passo de prévia, um de aplicar e um desfazer em até 24 horas. Mostre ao membro o antes e o depois e receba um sim antes de aplicar. Só desfaça quando ele pedir.
+- Mudanças de planejamento, estratégia, perfil e roteiro de Reel têm um passo de prévia, um de aplicar e um desfazer em até 24 horas. Mostre ao membro o antes e o depois e receba um sim antes de aplicar. Só desfaça quando ele pedir. A prévia dá um `preview_id`, a aplicação dá um `change_id`, e o desfazer usa esse `change_id`.
+- **Versão velha.** Toda escrita que leva uma versão (`revision` ou `expected_updated_at`) responde `changed_since` quando a coisa mudou depois da sua leitura, com a versão atual (`current_revision` ou `current_updated_at`) e nada alterado. Leia de novo, mostre ao membro se as palavras dele estão em jogo e tente mais uma vez com a versão nova. Nunca reenvie a velha.
 
 ## Boa saída
 

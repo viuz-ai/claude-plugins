@@ -24,7 +24,7 @@ This skill ships in the Viuz plugin together with the Viuz connector. If the mem
 When the member asks for a post, a carousel, a single image or a story, there are three branches. Ask which one, unless they already said:
 
 - **Viuz makes the art.** Viuz designs the post in its new designs (typography on the brand's palette and fonts). It spends one generation from the plan. Read `references/make-post.md`.
-- **You make the art.** Viuz writes the strategy (`viuz_get_brief`), you make the images yourself, then upload them. Costs no generation. Read `references/outside-images.md`.
+- **You make the art.** Viuz writes the strategy (`viuz_write_brief`), you make the images yourself, then upload them. Costs no generation. Read `references/outside-images.md`.
 - **Another tool's images.** The member made images somewhere else (an image model, Canva, Figma, a camera). Upload them the same way. Read `references/outside-images.md`.
 
 Mixing is normal: a Viuz-designed carousel with one outside image swapped in is a supported path (`references/outside-images.md`).
@@ -50,7 +50,7 @@ The Weekly Plan is the member's strategy turned into slots. See `references/plan
 - `viuz_get_plan` reads the weeks and items. `viuz_get_next_to_make` says what to make next. Suggest from the plan before inventing topics.
 - Each plan item carries an outcome lane: reach, followers or sales. Use it to shape the hook and the call to action.
 - A post outside the plan is fine. Ask what the post should do for the member (reach, followers, sales) if it is not obvious, and shape the call to action to that. If they want it on the plan, add an item with `viuz_preview_plan_change` then `viuz_apply_plan_change`.
-- `viuz_create_draft` accepts `plan_item_id` to link a draft to a plan item. `viuz_generate_post` also accepts `plan_item_id` on every format. A post made with `viuz_create_draft` or `viuz_generate_post` outside the plan is put on its week by default (`add_to_plan`, with an undo receipt); ask the member the objective first.
+- `viuz_create_draft` accepts `plan_item_id` to link a draft to a plan item. `viuz_generate_post` also accepts `plan_item_id` on every format. A post made with `viuz_create_draft` or `viuz_generate_post` outside the plan is put on its week by default (`add_to_plan`, with an undo `change_id`); ask the member the objective first.
 - If the member does not want the post on the plan, pass `add_to_plan: false`.
 
 ## When to ask and when to act
@@ -76,13 +76,13 @@ For a tool that takes from the member's plan, say what it costs in the member's 
 | `viuz_regenerate_page` | Nothing for a typographic page (a design with pictures is not offered to members) |
 | `viuz_edit_page` | Nothing (changes words only) |
 | `viuz_generate_reel_script` | One of the monthly Reel scripts |
-| `viuz_get_brief` | Nothing from the plan: one call on the brand's budget of 30 briefs an hour. Never ask about cost |
+| `viuz_write_brief` | Nothing from the plan: one call on the brand's budget of 30 briefs an hour. Never ask about cost |
 | `viuz_suggest_caption` | Nothing from the plan: one call on the brand's budget of 30 suggestions an hour. Never ask about cost |
 | `viuz_review_reel_script`, `viuz_preview_reel_script_change` | Nothing from the plan: one call each on the script's hourly editing budget, nothing saved. Never ask about cost |
 
 Rules for spend tools:
 
-- `viuz_get_brief`, `viuz_suggest_caption`, `viuz_review_reel_script` and `viuz_preview_reel_script_change` take nothing from the member's plan: call them without asking about cost and without `confirm_spend`. Asking there turns one post into three questions.
+- `viuz_write_brief`, `viuz_suggest_caption`, `viuz_review_reel_script` and `viuz_preview_reel_script_change` take nothing from the member's plan: call them without asking about cost and without `confirm_spend`. Asking there turns one post into three questions.
 - The tools that take from the plan accept `confirm_spend`. Send `confirm_spend: true` only after the member agreed to that cost in this conversation. A spend call without it may answer `confirmation_required` (or `choice_required` for a Reel script) with the cost and the exact `retry_arguments`, spending nothing: tell the member the cost, and only after a yes call again with exactly those arguments. A retry with the same `idempotency_key` after a timeout is never asked again.
 - Send your own `idempotency_key` on every write tool that has the field. Reuse the same key only to retry the same call after an error or a timeout. Use a new key only for a different item the member asked for, never to correct or add to one you already made.
 - Make one call per post or image the member asked for.
@@ -92,8 +92,10 @@ Rules for spend tools:
 ## Publishing
 
 - **Networks.** Viuz publishes only to Instagram, TikTok, Threads, X and LinkedIn (a personal profile, not a Company Page). Facebook, YouTube and any other network are not supported: say so plainly, offer one of the five, and never suggest connecting an unsupported network. A network the brand has not connected yet is a different case: the member connects it on Connections in Viuz.
-- **Default: `viuz_prepare_schedule`.** It creates a proposal the member reviews and approves in Viuz. Give them the `review_url`, then poll `viuz_get_schedule_intent`. Never say a post is scheduled before it reports `applied`.
+- **Default: `viuz_prepare_schedule`.** It creates a proposal the member reviews and approves in Viuz. It takes `local_time` (the member's wall-clock time, `YYYY-MM-DDTHH:mm`) and `timezone`. Give them the `review_url`, then poll `viuz_get_schedule_proposal` with the `proposal_id` it returned. Never say a post is scheduled before it reports `applied`.
 - **Only on an explicit ask to publish directly:** `viuz_schedule_post` (at a time) or `viuz_publish_now` (right away, no window to cancel). First confirm the exact post, the accounts and the time with the member in this conversation. Pass `expected_updated_at` from `viuz_get_post`. Ask for the member's IANA time zone; never guess it from your machine. A schedule must be at least 15 minutes ahead.
+- **Move a schedule, if `viuz_schedule_post` lists `mode`.** To change the time of a post that is already scheduled, call `viuz_schedule_post` again with `mode: "move"`, the same accounts and the new `local_time`; never cancel and schedule again. Only a schedule more than 15 minutes away moves. The member gets a receipt for each move, so there are at most 20 moves a day per brand: `move_cap_reached` is a fact to relay, not a fault to retry. For TikTok, send `tiktok.privacy_level` again; the member's earlier interaction choices stay as they were.
+- `viuz_list_schedule` shows each scheduled row with the post `title`; read it before you move or cancel, so you name the right post.
 - `viuz_approve_schedule_proposals` approves proposals, only when the member asks you to. `viuz_cancel_schedule` cancels a scheduled row; `viuz_withdraw_schedule_proposal` withdraws a proposal that is still waiting. Confirm first.
 - TikTok is never published directly from here; Viuz answers with a link where the member finishes it. Stories go to Instagram only. Text posts go to X, LinkedIn and Threads only.
 - A refusal from a platform check (duplicate content, daily limit, closed window) is a fact to relay, not a fault to retry around.
@@ -115,10 +117,11 @@ When the member shares brand material (guidelines, product facts, a tone documen
 ## Fixing mistakes
 
 - A wrong draft: `viuz_delete_draft` after the member confirms. Never relabel it to hide it. A published or scheduled post cannot be deleted this way.
-- A draft's captions or label: `viuz_update_draft`, with `expected_updated_at` from `viuz_get_post`.
-- Every post Viuz generates has pages, not slides (`viuz_get_post` shows `render_engine: "html"`). Change its words with `viuz_get_page` then `viuz_edit_page` (free); redo one page with `viuz_regenerate_page`; change the page order or remove a page with `viuz_edit_slides`; see `references/make-post.md`. A post made before the new designs is read-only: `viuz_get_post` says `frozen: true` and `replicable`; to redo it, offer `viuz_generate_post` with `html_mode: "replicate"` and `source_post_id` (one generation, after a yes). To change the design of a finished post there is no swap: after a yes make a NEW post with another `html_template_key` from `viuz_list_templates` `html_designs` (one generation). While a post is being made, wait the `retry_after_seconds` the answer gives between reads of `viuz_get_post`.
+- A draft's captions or label: `viuz_update_draft`, with `expected_updated_at` from `viuz_get_post`. It also fixes the caption of a scheduled post that publishes more than 30 minutes from now; what goes out is the edited text. Inside 30 minutes, or once it is publishing or published, it is refused: tell the member to edit it in Viuz.
+- Every post Viuz generates has pages, not slides (`viuz_get_post` shows `render_engine: "html"`). Change its words with `viuz_get_page` then `viuz_edit_page` (free), swap a photo on a page for one from the library, or go back to an earlier version of the page (see `references/make-post.md`); redo one page with `viuz_regenerate_page`; change the page order or remove a page with `viuz_edit_slides`; see `references/make-post.md`. A post made before the new designs is read-only: `viuz_get_post` says `frozen: true` and `replicable`; to redo it, offer `viuz_generate_post` with `html_mode: "replicate"` and `source_post_id` (one generation, after a yes). To change the design of a finished post there is no swap: after a yes make a NEW post with another `html_template_key` from `viuz_list_templates` `html_designs` (one generation). While a post is being made, wait the `retry_after_seconds` the answer gives between reads of `viuz_get_post`.
 - Pages of an unpublished post (the order, removing one, adding an uploaded image as a page): `viuz_edit_slides`. See `references/outside-images.md`.
-- Plan, strategy, profile and Reel script changes have a preview step, an apply step and an undo within 24 hours. Show the member the before and after and get a yes before you apply. Undo only when they ask.
+- Plan, strategy, profile and Reel script changes have a preview step, an apply step and an undo within 24 hours. Show the member the before and after and get a yes before you apply. Undo only when they ask. A preview gives a `preview_id`, an apply gives a `change_id`, and undo takes that `change_id`.
+- **A stale version.** Every write that carries a version (`revision` or `expected_updated_at`) answers `changed_since` when the thing moved after you read it, with the current one (`current_revision` or `current_updated_at`) and nothing changed. Read it again, show the member if their words are at stake, then retry once with the fresh version. Never resend the old one.
 
 ## Good output
 

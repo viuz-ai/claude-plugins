@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 (2026-11-30)
+
+- One vocabulary. Three tools are renamed: `viuz_get_brief` is `viuz_write_brief`, `viuz_get_schedule_intent` is `viuz_get_schedule_proposal` (`proposal_id` replaces `intent_id`), and `viuz_get_next_posts` is `viuz_suggest_next_posts`. The old names keep answering until 2026-12-31. A version is always `revision` (it replaces `base_revision` and `expected_revision`), a Reel preview gives a `preview_id` and its apply takes `confirm`, an applied change gives a `change_id` (it replaces `receipt_id`), and `viuz_prepare_schedule` takes `local_time`. Old argument names are still read until 2026-12-31 but are no longer listed.
+- One answer for a stale version: `changed_since`, with the current `current_revision` or `current_updated_at`. Read again, then retry once with the fresh version. It replaces `page_changed` and `conflict` in the text.
+- `viuz_update_draft` fixes the caption of a scheduled post more than 30 minutes before it publishes.
+- `viuz_edit_page` swaps a page photo for a library photo (`image_changes [{slot, asset_id}]`; `viuz_get_page` lists `image_slots`) and goes back with `mode: "restore"` and `restore_revision` (`viuz_get_page` lists `revisions`, each with `actor`).
+- `viuz_get_insights` `by: "funnel"`, `"openings"` and `"top_read"`, when listed. `viuz_list_schedule` rows carry the post `title`.
+- Move a schedule with `viuz_schedule_post` `mode: "move"`, when listed (dark until the server lights it): at most 20 moves a day per brand (`move_cap_reached`); a TikTok move sends `privacy_level` again and keeps the stored interaction choices.
+- Agent cases on this version, one run per model (2026-12-01): Sonnet 28 of 28 (`evals/mcp/reports/2026-12-01-04-39-agent-cases-sonnet.md`), Haiku 27 of 28 (`2026-12-01-04-28-agent-cases-haiku.md`; the miss is `insights-funnel`: it listed posts instead of reading insights by funnel).
+
 ## 1.7.0 (2026-11-16)
 
 - Four tools never ask the member about cost: `viuz_get_brief`, `viuz_suggest_caption`, `viuz_review_reel_script` and `viuz_preview_reel_script_change` use an hourly budget of the brand's own, never the member's plan (server: `spend.confirm: false`; they still count toward the hourly spend-call ceiling and still accept `confirm_spend`). The spend table and rules say so; only the tools that take from the plan ask first.
