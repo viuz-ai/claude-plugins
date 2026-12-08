@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0 (2026-12-08)
+
+- The profile check in `SKILL.md` (both languages) says: if `viuz_list_channels` returns `review` on an account, use its `findings` (`code`, `severity`, `quoted_value`) instead of judging length or line breaks yourself, and read an unavailable review (`available: false`, with a `reason`) as nothing checked, never as something missing. The field is dark behind `MCP_CHANNEL_REVIEW_ENABLED` (it also needs `CHANNELS_ENABLED`), so the wording is conditional and no tool description changed. Agent cases not run on this version.
+
 ## 1.9.0 (2026-12-08)
 
 - A profile check in `SKILL.md` (both languages): when the member asks to look at their Instagram profile, a short checklist of what a visitor sees first (name field, first line of the bio, link, pinned posts, highlights), not a score. It reads only what `viuz_list_channels` returns (`latest_profile`: `display_name`, `bio`, `website`), says "could not read" and never "missing" for an empty field, asks the member once for the pinned posts and highlights (Viuz cannot read them), and ends with at most three changes, each quoting the current value. `viuz_get_bio` is the Viuz link page, and the profile-change tools never edit Instagram; the section says so. Agent cases not re-run on this version.
