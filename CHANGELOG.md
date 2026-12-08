@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 (2026-12-08)
+
+- A profile check in `SKILL.md` (both languages): when the member asks to look at their Instagram profile, a short checklist of what a visitor sees first (name field, first line of the bio, link, pinned posts, highlights), not a score. It reads only what `viuz_list_channels` returns (`latest_profile`: `display_name`, `bio`, `website`), says "could not read" and never "missing" for an empty field, asks the member once for the pinned posts and highlights (Viuz cannot read them), and ends with at most three changes, each quoting the current value. `viuz_get_bio` is the Viuz link page, and the profile-change tools never edit Instagram; the section says so. Agent cases not re-run on this version.
+
 ## 1.8.0 (2026-11-30)
 
 - One vocabulary. Three tools are renamed: `viuz_get_brief` is `viuz_write_brief`, `viuz_get_schedule_intent` is `viuz_get_schedule_proposal` (`proposal_id` replaces `intent_id`), and `viuz_get_next_posts` is `viuz_suggest_next_posts`. The old names keep answering until 2026-12-31. A version is always `revision` (it replaces `base_revision` and `expected_revision`), a Reel preview gives a `preview_id` and its apply takes `confirm`, an applied change gives a `change_id` (it replaces `receipt_id`), and `viuz_prepare_schedule` takes `local_time`. Old argument names are still read until 2026-12-31 but are no longer listed.
