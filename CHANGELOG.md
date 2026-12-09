@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 (2026-12-09)
+
+- The profile check in `SKILL.md` (both languages) asks the agent to name each `review` finding in a few words, with its `quoted_value`, even when it is not one of the three changes: in the first run of the `profile-review` agent case the `line_breaks` finding went unmentioned in two of three answers. Agent cases `profile-review` and `profile-review-unavailable` added in `evals/claude-plugin/`.
+
 ## 1.10.0 (2026-12-08)
 
 - The profile check in `SKILL.md` (both languages) says: if `viuz_list_channels` returns `review` on an account, use its `findings` (`code`, `severity`, `quoted_value`) instead of judging length or line breaks yourself, and read an unavailable review (`available: false`, with a `reason`) as nothing checked, never as something missing. The field is dark behind `MCP_CHANNEL_REVIEW_ENABLED` (it also needs `CHANNELS_ENABLED`), so the wording is conditional and no tool description changed. Agent cases not run on this version.
