@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 (2026-12-14)
+
+- New section in `SKILL.md` (both languages), "Everything else in Viuz": the area tools (`viuz_<area>_read` / `viuz_<area>_change`), `viuz_find_actions` before the first use of an area, confirm and cost rules, `viuz_open_in_viuz` for steps only the member can take, and that agents never approve. "Fixing mistakes": a scheduled or published post is deleted from Viuz with `viuz_posts_change` `delete_post`.
+
 ## 1.10.1 (2026-12-09)
 
 - The profile check in `SKILL.md` (both languages) asks the agent to name each `review` finding in a few words, with its `quoted_value`, even when it is not one of the three changes: in the first run of the `profile-review` agent case the `line_breaks` finding went unmentioned in two of three answers. Agent cases `profile-review` and `profile-review-unavailable` added in `evals/claude-plugin/`.

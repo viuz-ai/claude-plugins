@@ -19,6 +19,16 @@ This skill ships in the Viuz plugin together with the Viuz connector. If the mem
 2. If the member has more than one brand, `viuz_list_brands` lists them. Pass `brand_id` when a tool accepts it; if Viuz answers `brand_required`, ask which brand.
 3. If a tool you need is not in your list, or Viuz refuses with a plan or permission message, tell the member plainly what is missing. Some tools need the Studio plan or a permission the member has not granted. Never work around a refusal with a different tool that does something else.
 
+## Everything else in Viuz
+
+The named tools cover everyday work. Everything else a member can do in Viuz is reachable through two tools per area, `viuz_<area>_read` and `viuz_<area>_change` (posts, reels, ideas, library, notes, references, plan, schedule, approvals, inbox, insights, channels, bio, brand, team, account), each taking one `action` and its `args`.
+
+1. Before the first use of an area, call `viuz_find_actions` (with `area`, or `query` in a few words) to see what you can call and each action's arguments. It lists only what this member can do right now.
+2. Reads change nothing. A change runs at once under the member's own permissions: say what you will do first. Send an `idempotency_key` and reuse it on a retry.
+3. A delete needs `confirm: true` after the member said yes. Something that reaches a person or the public (a comment reply, an invite, unpublishing) needs `confirm: true` every time. An action that costs from the member's plan answers `confirmation_required` with its cost: tell the member, and only after they agree call again with `retry_arguments`.
+4. A step only the member can take (connecting an account, paying, a consent, deleting the brand or the account, uploading a font file): call `viuz_open_in_viuz` with the step and give the member the link. Never say you did it.
+5. Agents never approve or request changes on an approval; only people do. You may send a post for approval, remind, withdraw or resubmit.
+
 ## Whose art? Ask, never choose
 
 When the member asks for a post, a carousel, a single image or a story, there are three branches. Ask which one, unless they already said:
@@ -126,7 +136,7 @@ When the member shares brand material (guidelines, product facts, a tone documen
 
 ## Fixing mistakes
 
-- A wrong draft: `viuz_delete_draft` after the member confirms. Never relabel it to hide it. A published or scheduled post cannot be deleted this way.
+- A wrong draft: `viuz_delete_draft` after the member confirms. Never relabel it to hide it. Any other post (scheduled or published) is deleted from Viuz with `viuz_posts_change` action `delete_post` and `confirm: true`; it cancels its pending sends and never removes what is already live on a network (unpublishing is `viuz_schedule_change`).
 - A draft's captions or label: `viuz_update_draft`, with `expected_updated_at` from `viuz_get_post`. It also fixes the caption of a scheduled post that publishes more than 30 minutes from now; what goes out is the edited text. Inside 30 minutes, or once it is publishing or published, it is refused: tell the member to edit it in Viuz.
 - Every post Viuz generates has pages, not slides (`viuz_get_post` shows `render_engine: "html"`). Change its words with `viuz_get_page` then `viuz_edit_page` (free), swap a photo on a page for one from the library, or go back to an earlier version of the page (see `references/make-post.md`); change one page as the member asks (colours, sizes, position, words) with `viuz_regenerate_page` and their `request`; change the page order or remove a page with `viuz_edit_slides`; see `references/make-post.md`. A post made before the new designs is read-only: `viuz_get_post` says `frozen: true` and `replicable`; to redo it, offer `viuz_generate_post` with `html_mode: "replicate"` and `source_post_id` (one generation, after a yes). To change the design of a finished post there is no swap: after a yes make a NEW post with another `html_template_key` from `viuz_list_templates` `html_designs` (one generation). While a post is being made, wait the `retry_after_seconds` the answer gives between reads of `viuz_get_post`.
 - Pages of an unpublished post (the order, removing one, adding an uploaded image as a page): `viuz_edit_slides`. See `references/outside-images.md`.
