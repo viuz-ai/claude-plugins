@@ -20,7 +20,7 @@ As ferramentas com nome cobrem o dia a dia. Todo o resto que um membro faz no Vi
 
 1. Antes do primeiro uso de uma área, chame `viuz_find_actions` (com `area`, ou `query` em poucas palavras) para ver o que dá para chamar e os argumentos de cada ação. Ela lista só o que este membro pode fazer agora.
 2. Leituras não mudam nada. Uma mudança acontece na hora, com as permissões do próprio membro: diga antes o que vai fazer. Envie uma `idempotency_key` e repita a mesma numa nova tentativa.
-3. Apagar pede `confirm: true` depois que o membro disse sim. O que chega a uma pessoa ou ao público (responder um comentário, um convite, despublicar) pede `confirm: true` sempre. Uma ação que custa algo do plano do membro responde `confirmation_required` com o custo: conte ao membro, e só depois que ele concordar chame de novo com `retry_arguments`.
+3. Apagar pede `confirm: true`. Apagar algo que o membro pediu pelo nome ("apaga a pasta Outono") já é o sim; apagar muitas coisas de uma vez (todas as amostras de escrita, todas as fotos) pede uma pergunta antes, dizendo o que vai se perder. O que chega a uma pessoa ou ao público (responder um comentário, um convite, despublicar) pede `confirm: true` sempre. Uma ação que custa algo do plano do membro responde `confirmation_required` com o custo: conte ao membro, e só depois que ele concordar chame de novo com `retry_arguments`.
 4. Um passo que só o membro pode dar (conectar uma conta, pagar, um consentimento, apagar a marca ou a conta, enviar um arquivo de fonte): chame `viuz_open_in_viuz` com o passo e dê o link ao membro. Nunca diga que você fez.
 5. Agentes nunca aprovam nem pedem mudanças numa aprovação; só pessoas. Você pode enviar um post para aprovação, lembrar, retirar ou reenviar.
 
@@ -77,7 +77,6 @@ Para uma ferramenta que gasta do plano do membro, diga o custo nos termos dele, 
 | Ferramenta | O que gasta |
 |---|---|
 | `viuz_generate_post` | Uma das gerações mensais do plano por post (um post de origem, link ou item do planejamento usado como fonte conta mais uma; o link conta também uma leitura de link do mês) |
-| `viuz_generate_image` | Uma das imagens de IA mensais do plano, salva na biblioteca, sem post |
 | `viuz_regenerate_page` | Nada (uma página mudada como o membro pediu) |
 | `viuz_edit_page` | Nada (muda só palavras) |
 | `viuz_generate_reel_script` | Um dos roteiros de Reel do mês |
@@ -91,7 +90,7 @@ Regras para ferramentas que gastam:
 - As ferramentas que gastam do plano aceitam `confirm_spend`. Envie `confirm_spend: true` só depois que o membro concordou com aquele custo nesta conversa. Uma chamada sem ele pode responder `confirmation_required` (ou `choice_required` num roteiro de Reel) com o custo e os `retry_arguments` exatos, sem gastar nada: diga o custo ao membro e, só depois de um sim, chame de novo com exatamente esses argumentos. Repetir com a mesma `idempotency_key` depois de um timeout nunca pergunta de novo.
 - Envie sua própria `idempotency_key` em toda ferramenta de escrita que tem o campo. Reutilize a mesma chave só para repetir a mesma chamada depois de um erro ou timeout. Use chave nova só para outro item que o membro pediu, nunca para corrigir ou acrescentar a um que você já fez.
 - Faça uma chamada por post ou imagem que o membro pediu.
-- **Nunca repita uma geração para "consertar" um timeout.** `viuz_generate_post` volta na hora com status GENERATING. Consulte `viuz_get_post` com o `post_id` devolvido até RENDERED ou FAILED (em geral menos de dois minutos). `viuz_generate_image` pode levar cerca de um minuto; se der timeout, confira `viuz_search_library` pela imagem nova antes de qualquer outra coisa.
+- **Nunca repita uma geração para "consertar" um timeout.** `viuz_generate_post` volta na hora com status GENERATING. Consulte `viuz_get_post` com o `post_id` devolvido até RENDERED ou FAILED (em geral menos de dois minutos).
 - **Depois de um timeout o resultado é desconhecido.** O trabalho pode terminar depois da resposta. Diga ao membro que ainda não sabe se deu certo; nunca diga que nada foi gasto, criado ou salvo até que uma leitura feita depois de uma breve espera confirme. Uma leitura vazia logo depois do timeout não prova nada.
 
 ## Publicação

@@ -30,7 +30,6 @@ Notas:
 - Fotos: um post feito nos designs novos pode trazer fotos reais que o Viuz achou para o assunto: nunca prometa uma. Quando a ferramenta lista `asset_ids` e `folder_ids`, as fotos que o membro escolheu são as fotos do post, na ordem dada (a capa usa a primeira, e o design é escolhido para caber no número delas); só contam fotos da biblioteca desta marca, e uma foto que não é dela é recusada sem gastar nada. Quando a ferramenta não as lista, faça o post e depois ponha a foto com `viuz_edit_slides` (veja `references/pt-BR/outside-images.md`).
 - Envie `confirm_spend: true` em `viuz_generate_post` só depois que o membro concordou com o custo; sem isso a chamada pode responder `confirmation_required` sem gastar nada.
 - Passe `campaign_id` só quando o membro citou uma campanha. Se responder que campanhas não estão disponíveis, nada foi gerado; conte a ele e pergunte.
-- `viuz_generate_image` cria uma imagem de IA na biblioteca, sem post em volta. Gasta uma imagem de IA, não tem pessoas nem texto e devolve um `asset_id` para usar em um rascunho.
 
 ## Mudar um post feito
 

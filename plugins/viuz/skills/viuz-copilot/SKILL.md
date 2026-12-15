@@ -25,7 +25,7 @@ The named tools cover everyday work. Everything else a member can do in Viuz is 
 
 1. Before the first use of an area, call `viuz_find_actions` (with `area`, or `query` in a few words) to see what you can call and each action's arguments. It lists only what this member can do right now.
 2. Reads change nothing. A change runs at once under the member's own permissions: say what you will do first. Send an `idempotency_key` and reuse it on a retry.
-3. A delete needs `confirm: true` after the member said yes. Something that reaches a person or the public (a comment reply, an invite, unpublishing) needs `confirm: true` every time. An action that costs from the member's plan answers `confirmation_required` with its cost: tell the member, and only after they agree call again with `retry_arguments`.
+3. A delete needs `confirm: true`. A delete the member asked for by name ("delete the Fall folder") is their yes; a wipe of many things at once (all writing samples, all photos) gets one question first that says what will be lost. Something that reaches a person or the public (a comment reply, an invite, unpublishing) needs `confirm: true` every time. An action that costs from the member's plan answers `confirmation_required` with its cost: tell the member, and only after they agree call again with `retry_arguments`.
 4. A step only the member can take (connecting an account, paying, a consent, deleting the brand or the account, uploading a font file): call `viuz_open_in_viuz` with the step and give the member the link. Never say you did it.
 5. Agents never approve or request changes on an approval; only people do. You may send a post for approval, remind, withdraw or resubmit.
 
@@ -82,7 +82,6 @@ For a tool that takes from the member's plan, say what it costs in the member's 
 | Tool | What it spends |
 |---|---|
 | `viuz_generate_post` | One of the plan's monthly generations per post (a source post, link or plan item used as source also counts one; a link also counts one monthly link read) |
-| `viuz_generate_image` | One of the plan's monthly AI images, saved to the library, no post |
 | `viuz_regenerate_page` | Nothing (one page changed as the member asked) |
 | `viuz_edit_page` | Nothing (changes words only) |
 | `viuz_generate_reel_script` | One of the monthly Reel scripts |
@@ -96,7 +95,7 @@ Rules for spend tools:
 - The tools that take from the plan accept `confirm_spend`. Send `confirm_spend: true` only after the member agreed to that cost in this conversation. A spend call without it may answer `confirmation_required` (or `choice_required` for a Reel script) with the cost and the exact `retry_arguments`, spending nothing: tell the member the cost, and only after a yes call again with exactly those arguments. A retry with the same `idempotency_key` after a timeout is never asked again.
 - Send your own `idempotency_key` on every write tool that has the field. Reuse the same key only to retry the same call after an error or a timeout. Use a new key only for a different item the member asked for, never to correct or add to one you already made.
 - Make one call per post or image the member asked for.
-- **Never retry a generation to fix a timeout.** `viuz_generate_post` returns at once with status GENERATING. Poll `viuz_get_post` with the returned `post_id` until RENDERED or FAILED (usually under two minutes). `viuz_generate_image` can take about a minute; if it times out, check `viuz_search_library` for the new image before anything else.
+- **Never retry a generation to fix a timeout.** `viuz_generate_post` returns at once with status GENERATING. Poll `viuz_get_post` with the returned `post_id` until RENDERED or FAILED (usually under two minutes).
 - **After a timeout the outcome is unknown.** The work can finish after the answer. Tell the member you do not know yet whether it went through; never say nothing was spent, created or saved until a read made after a short wait confirms it. An empty read straight after the timeout proves nothing.
 
 ## Publishing
