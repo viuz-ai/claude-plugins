@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0 (2026-12-14)
+
+- Spending (both languages, `SKILL.md`, `make-post.md`, `make-reel.md`): a tool that takes from the plan answers its first call with the cost and `retry_arguments` carrying a code; only a call with that code spends, for those arguments, within 30 minutes. `confirm_spend: true` alone is answered with the cost again (server since this version). Found by the real-scenario suite: an agent passed `confirm_spend: true` on its first call, before any cost was in its context.
+
 ## 1.11.1 (2026-12-14)
 
 - `viuz_generate_image` is no longer named (both languages): the standalone AI image tool is off on MCP (`MCP_GENERATE_IMAGE_ENABLED`), for the Claude directory policy. Posts keep their art.
