@@ -28,7 +28,7 @@ If the member wrote the script, `viuz_save_reel_script` saves it as written. It 
 
 ## After the member films
 
-1. `viuz_prepare_upload` for the video (MP4 or MOV, up to 200 MB and 180 seconds; the plan must include video uploads). Run the returned curl command verbatim.
+1. `viuz_prepare_upload` for the video (MP4 or MOV, up to 200 MB and 180 seconds; the plan must include video uploads). The video goes up with the command in `outside-images.md`, step 2: `<upload_url>` is the only value the result fills in, and the result's `curl` field is never run.
 2. `viuz_complete_upload`. A video is processed in the background; while it says processing, call `viuz_complete_upload` again with the same arguments. It is safe to repeat.
 3. `viuz_create_draft` with the video and `reel_script_id` so the draft is linked to the script. One video alone becomes an Instagram Reel. Optionally pass `cover_frame_ms` (a moment in the video) or `cover_asset_id` (an image from the library), never both.
 4. Scheduling follows the Publishing section of SKILL.md.

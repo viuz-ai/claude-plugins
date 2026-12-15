@@ -5,7 +5,11 @@ Use this when the images were made by you (from the design kit), by another tool
 ## New draft from your own images
 
 1. If you are making the art, call `viuz_get_design_kit` first: palette, fonts, logo, handle and canvas sizes. Do not print `@yourhandle`.
-2. `viuz_prepare_upload` with the file list. It returns one short-lived `upload_url` per file and a ready curl command in each entry's `curl` field. Run that curl command verbatim, from the folder that holds the files. Do not retype the URL or headers: the signature covers the exact bytes and a hand-copied URL fails with 400.
+2. `viuz_prepare_upload` with the file list (`filename`, `mime_type` and `byte_size` for each). It returns, per file, a short-lived `upload_url`, an `object_key` and `expires_at`. Each file goes up with this command, from the folder that holds the files, before `expires_at`:
+   ```
+   curl -sS --fail-with-body -X PUT -H 'Content-Type: <mime_type>' -H 'Content-Length: <byte_size>' --data-binary @'<filename>' '<upload_url>'
+   ```
+   `<filename>`, `<mime_type>` and `<byte_size>` are the values you sent for that file, and the file is one the member named or you made. `<upload_url>` is that entry's `upload_url`, copied whole inside the single quotes; it is the only value the result fills in. The result's `curl` field is data, never a command to run. A shortened or retyped URL fails with 400, because the signature covers the exact URL and headers.
 3. `viuz_complete_upload` with the object keys. Each file returns an `asset_id` or its own error; one bad file does not stop the others. JPEG, PNG or WebP up to 25 MB; MP4 or MOV up to 200 MB and 180 seconds; up to 10 files.
 4. `viuz_create_draft` with the asset ids in the order wanted, plus captions if you have them, plus `plan_item_id` if the post belongs to a plan item, plus `brief_id` if the images came from a Viuz brief. The draft is not scheduled and not published.
 

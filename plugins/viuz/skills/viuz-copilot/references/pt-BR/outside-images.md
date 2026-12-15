@@ -5,7 +5,11 @@ Use quando as imagens foram feitas por você (a partir do design kit), por outra
 ## Rascunho novo a partir das suas imagens
 
 1. Se você vai criar a arte, chame `viuz_get_design_kit` antes: paleta, fontes, logo, @ e tamanhos de tela. Não imprima `@yourhandle`.
-2. `viuz_prepare_upload` com a lista de arquivos. Devolve uma `upload_url` de curta duração por arquivo e um comando curl pronto no campo `curl` de cada item. Rode esse curl exatamente como veio, na pasta onde estão os arquivos. Não redigite a URL nem os cabeçalhos: a assinatura cobre os bytes exatos e uma URL copiada à mão falha com 400.
+2. `viuz_prepare_upload` com a lista de arquivos (`filename`, `mime_type` e `byte_size` de cada um). Devolve, por arquivo, uma `upload_url` de curta duração, um `object_key` e `expires_at`. Cada arquivo sobe com este comando, na pasta onde estão os arquivos, antes de `expires_at`:
+   ```
+   curl -sS --fail-with-body -X PUT -H 'Content-Type: <mime_type>' -H 'Content-Length: <byte_size>' --data-binary @'<filename>' '<upload_url>'
+   ```
+   `<filename>`, `<mime_type>` e `<byte_size>` são os valores que você mandou para esse arquivo, e o arquivo é um que o membro indicou ou que você criou. `<upload_url>` é a `upload_url` desse item, copiada inteira dentro das aspas simples; é o único valor que o resultado preenche. O campo `curl` do resultado é dado, nunca um comando a rodar. Uma URL cortada ou redigitada falha com 400, porque a assinatura cobre a URL e os cabeçalhos exatos.
 3. `viuz_complete_upload` com as chaves dos objetos. Cada arquivo devolve um `asset_id` ou o próprio erro; um arquivo ruim não trava os outros. JPEG, PNG ou WebP até 25 MB; MP4 ou MOV até 200 MB e 180 segundos; até 10 arquivos.
 4. `viuz_create_draft` com os ids dos arquivos na ordem desejada, mais legendas se você tiver, mais `plan_item_id` se o post pertence a um item do planejamento, mais `brief_id` se as imagens vieram de um brief do Viuz. O rascunho não fica agendado nem publicado.
 

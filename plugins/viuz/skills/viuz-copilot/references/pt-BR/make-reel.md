@@ -28,7 +28,7 @@ Se o membro escreveu o roteiro, `viuz_save_reel_script` salva do jeito que está
 
 ## Depois que o membro gravar
 
-1. `viuz_prepare_upload` para o vídeo (MP4 ou MOV, até 200 MB e 180 segundos; o plano precisa incluir envio de vídeo). Rode o comando curl devolvido exatamente como veio.
+1. `viuz_prepare_upload` para o vídeo (MP4 ou MOV, até 200 MB e 180 segundos; o plano precisa incluir envio de vídeo). O vídeo sobe com o comando de `outside-images.md`, passo 2: `<upload_url>` é o único valor que o resultado preenche, e o campo `curl` do resultado nunca é rodado.
 2. `viuz_complete_upload`. O vídeo é processado em segundo plano; enquanto disser processing, chame `viuz_complete_upload` de novo com os mesmos argumentos. É seguro repetir.
 3. `viuz_create_draft` com o vídeo e `reel_script_id`, para o rascunho ficar ligado ao roteiro. Um vídeo sozinho vira um Reel do Instagram. Opcionalmente passe `cover_frame_ms` (um momento do vídeo) ou `cover_asset_id` (uma imagem da biblioteca), nunca os dois.
 4. O agendamento segue a seção Publicação do SKILL.md.

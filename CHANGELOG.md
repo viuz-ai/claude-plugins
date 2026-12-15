@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.2 (2026-12-15)
+
+- Plugin README: says in plain words what the server's tools can publish, delete, send, spend and change access to. The Claude directory asked for it ("Undescribed server tools that send or delete").
+
+## 1.12.1 (2026-12-15)
+
+- Uploads (both languages, `outside-images.md`, `make-reel.md`): the plugin writes the curl command itself and the result fills in only `upload_url`, in single quotes; the result's `curl` field is data, never run. The Claude directory refused 1.12.0: "Runs script text returned by a server". `viuz_prepare_upload`'s description says the same.
+
 ## 1.12.0 (2026-12-14)
 
 - Spending (both languages, `SKILL.md`, `make-post.md`, `make-reel.md`): a tool that takes from the plan answers its first call with the cost and `retry_arguments` carrying a code; only a call with that code spends, for those arguments, within 30 minutes. `confirm_spend: true` alone is answered with the cost again (server since this version). Found by the real-scenario suite: an agent passed `confirm_spend: true` on its first call, before any cost was in its context.
