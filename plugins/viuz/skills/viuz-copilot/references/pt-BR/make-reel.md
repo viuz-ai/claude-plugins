@@ -8,7 +8,7 @@ O Viuz escreve roteiros de Reel. Ele nunca renderiza vídeo, e você nunca deve 
 
 1. Faça uma pergunta ao membro antes: "O Viuz escreve na voz da sua marca (usa um dos seus roteiros de Reel do mês) ou eu escrevo aqui (não usa nenhum)?" Não escreva roteiro nenhum, no chat ou em outro lugar, antes da resposta. Chame esta ferramenta só quando ele escolher o Viuz.
 2. Dê exatamente uma origem: `plan_item_id` (de `viuz_get_plan` ou `viuz_get_next_to_make`; o roteiro fica ligado a esse item), `topic` (as palavras do próprio membro) ou `brand_idea_id`.
-3. Chame com `confirm_spend: true` e uma `idempotency_key`. Sem `confirm_spend` ele responde `choice_required` com a cota e não gasta nada.
+3. Chame com uma `idempotency_key`. A primeira resposta é `confirmation_required` com o custo e os `retry_arguments`; nada é gasto. O membro já disse sim no passo 1, então chame de novo com exatamente os `retry_arguments`.
 4. Nunca repita a chamada para mudar o roteiro. Para mudar, use as ferramentas de edição abaixo.
 
 Leia um depois com `viuz_get_reel_script`; liste com `viuz_list_reel_scripts`.

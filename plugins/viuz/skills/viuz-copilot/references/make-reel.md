@@ -8,7 +8,7 @@ Viuz writes Reel scripts. It never renders video, and you must never say or impl
 
 1. Ask the member one question first: "Viuz writes it in your brand's voice (uses one of your monthly Reel scripts), or I write it here (uses none)?" Write no script, in the chat or anywhere, before the answer. Call this tool only when they choose Viuz.
 2. Give exactly one source: `plan_item_id` (from `viuz_get_plan` or `viuz_get_next_to_make`; the script is linked to that item), `topic` (the member's own words) or `brand_idea_id`.
-3. Call with `confirm_spend: true` and an `idempotency_key`. Without `confirm_spend` it answers `choice_required` with the quota and spends nothing.
+3. Call with an `idempotency_key`. The first answer is `confirmation_required` with the cost and `retry_arguments`; nothing is spent. The member already said yes in step 1, so call again with exactly `retry_arguments`.
 4. Never repeat the call to change the script. To change it, use the edit tools below.
 
 Read one later with `viuz_get_reel_script`; list them with `viuz_list_reel_scripts`.
