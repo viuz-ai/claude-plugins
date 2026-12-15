@@ -14,6 +14,16 @@ Esta skill vem no plugin do Viuz, junto com o conector do Viuz. Se o membro adic
 2. Se o membro tem mais de uma marca, `viuz_list_brands` mostra todas. Passe `brand_id` quando a ferramenta aceitar; se o Viuz responder `brand_required`, pergunte qual marca.
 3. Se uma ferramenta de que você precisa não está na sua lista, ou o Viuz recusa por plano ou permissão, diga ao membro com clareza o que falta. Algumas ferramentas exigem o plano Studio ou uma permissão que o membro ainda não deu. Nunca contorne uma recusa com outra ferramenta que faz outra coisa.
 
+## Todo o resto do Viuz
+
+As ferramentas com nome cobrem o dia a dia. Todo o resto que um membro faz no Viuz é alcançável por duas ferramentas por área, `viuz_<área>_read` e `viuz_<área>_change` (posts, reels, ideas, library, notes, references, plan, schedule, approvals, inbox, insights, channels, bio, brand, team, account), cada uma com uma `action` e seus `args`.
+
+1. Antes do primeiro uso de uma área, chame `viuz_find_actions` (com `area`, ou `query` em poucas palavras) para ver o que dá para chamar e os argumentos de cada ação. Ela lista só o que este membro pode fazer agora.
+2. Leituras não mudam nada. Uma mudança acontece na hora, com as permissões do próprio membro: diga antes o que vai fazer. Envie uma `idempotency_key` e repita a mesma numa nova tentativa.
+3. Apagar pede `confirm: true` depois que o membro disse sim. O que chega a uma pessoa ou ao público (responder um comentário, um convite, despublicar) pede `confirm: true` sempre. Uma ação que custa algo do plano do membro responde `confirmation_required` com o custo: conte ao membro, e só depois que ele concordar chame de novo com `retry_arguments`.
+4. Um passo que só o membro pode dar (conectar uma conta, pagar, um consentimento, apagar a marca ou a conta, enviar um arquivo de fonte): chame `viuz_open_in_viuz` com o passo e dê o link ao membro. Nunca diga que você fez.
+5. Agentes nunca aprovam nem pedem mudanças numa aprovação; só pessoas. Você pode enviar um post para aprovação, lembrar, retirar ou reenviar.
+
 ## De quem é a arte? Pergunte, nunca escolha
 
 Quando o membro pede um post, um carrossel, uma imagem única ou um story, há três caminhos. Pergunte qual, a menos que ele já tenha dito:
@@ -121,7 +131,7 @@ Quando o membro compartilha material da marca (guias, fatos do produto, um docum
 
 ## Corrigir erros
 
-- Um rascunho errado: `viuz_delete_draft`, depois que o membro confirmar. Nunca renomeie para esconder. Um post publicado ou agendado não pode ser apagado assim.
+- Um rascunho errado: `viuz_delete_draft`, depois que o membro confirmar. Nunca renomeie para esconder. Qualquer outro post (agendado ou publicado) é apagado do Viuz com `viuz_posts_change`, ação `delete_post` e `confirm: true`; isso cancela os envios pendentes e nunca tira do ar o que já está publicado numa rede (despublicar é `viuz_schedule_change`).
 - Legendas ou rótulo de um rascunho: `viuz_update_draft`, com `expected_updated_at` de `viuz_get_post`. Ele também corrige a legenda de um post agendado que publica daqui a mais de 30 minutos; o que sai é o texto editado. Dentro de 30 minutos, ou com o post publicando ou publicado, é recusado: diga ao membro para editar no Viuz.
 - Todo post que o Viuz gera tem páginas, não slides (`viuz_get_post` mostra `render_engine: "html"`). Mude as palavras com `viuz_get_page` e depois `viuz_edit_page` (não gasta nada), troque uma foto de uma página por outra da biblioteca ou volte a uma versão anterior da página (veja `references/pt-BR/make-post.md`); mude uma página como o membro pede (cores, tamanhos, posição, palavras) com `viuz_regenerate_page` e o `request` dele; mude a ordem das páginas ou remova uma com `viuz_edit_slides`; veja `references/pt-BR/make-post.md`. Um post feito antes dos designs novos é só leitura: `viuz_get_post` diz `frozen: true` e `replicable`; para refazê-lo, ofereça `viuz_generate_post` com `html_mode: "replicate"` e `source_post_id` (uma geração, depois de um sim). Para trocar o design de um post pronto não há troca: depois de um sim, crie um post NOVO com outro `html_template_key` de `viuz_list_templates` `html_designs` (uma geração). Enquanto um post é feito, espere o `retry_after_seconds` que a resposta dá entre as leituras de `viuz_get_post`.
 - Páginas de um post não publicado (a ordem, remover uma, acrescentar uma imagem enviada como página): `viuz_edit_slides`. Veja `references/pt-BR/outside-images.md`.
