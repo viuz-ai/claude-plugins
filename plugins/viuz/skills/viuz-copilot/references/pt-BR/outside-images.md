@@ -13,7 +13,7 @@ Formatos: vários arquivos viram um carrossel, um vídeo vira um Reel e `format:
 
 ## Fotos que já estão na biblioteca
 
-Pule o envio. `viuz_search_library` acha as fotos, e então passe `library_asset_ids` (de 1 a 10) para `viuz_create_draft`. Uma foto salva com `viuz_save_stock_photo` funciona do mesmo jeito, e uma imagem de `viuz_generate_image` também.
+Pule o envio. `viuz_search_library` acha as fotos, e então passe `library_asset_ids` (de 1 a 10) para `viuz_create_draft`. Uma foto salva com `viuz_save_stock_photo` funciona do mesmo jeito.
 
 ## Misturar imagens de fora num post desenhado pelo Viuz
 

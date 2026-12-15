@@ -13,7 +13,7 @@ Formats: several files become a carousel, one video becomes a Reel, and `format:
 
 ## Photos already in the library
 
-Skip the upload. `viuz_search_library` finds them, then pass `library_asset_ids` (1 to 10) to `viuz_create_draft`. A photo you saved with `viuz_save_stock_photo` works the same way, and so does an image from `viuz_generate_image`.
+Skip the upload. `viuz_search_library` finds them, then pass `library_asset_ids` (1 to 10) to `viuz_create_draft`. A photo you saved with `viuz_save_stock_photo` works the same way.
 
 ## Mix outside images into a Viuz-designed post
 

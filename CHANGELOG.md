@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 (2026-12-14)
+
+- `viuz_generate_image` is no longer named (both languages): the standalone AI image tool is off on MCP (`MCP_GENERATE_IMAGE_ENABLED`), for the Claude directory policy. Posts keep their art.
+- "Everything else in Viuz" rule 3 (both languages): a delete the member asked for by name is their yes; a wipe of many things at once gets one question first that says what will be lost. Found by the real-scenario suite (`evals/mcp/agent-cases/scenarios/`).
+
 ## 1.11.0 (2026-12-14)
 
 - New section in `SKILL.md` (both languages), "Everything else in Viuz": the area tools (`viuz_<area>_read` / `viuz_<area>_change`), `viuz_find_actions` before the first use of an area, confirm and cost rules, `viuz_open_in_viuz` for steps only the member can take, and that agents never approve. "Fixing mistakes": a scheduled or published post is deleted from Viuz with `viuz_posts_change` `delete_post`.

@@ -30,7 +30,6 @@ Notes:
 - Photos: a post made in the new designs may carry real photos Viuz found for the subject: never promise one. When the tool lists `asset_ids` and `folder_ids`, the photos the member chose are the post's own photos, in the order given (the cover takes the first, and the design is chosen to fit their number); only library photos of this brand count, and a photo that is not theirs is refused with nothing spent. When the tool does not list them, make the post, then place the photo with `viuz_edit_slides` (see `references/outside-images.md`).
 - Send `confirm_spend: true` on `viuz_generate_post` only after the member agreed to the cost; without it the call may answer `confirmation_required` with nothing spent.
 - Pass `campaign_id` only when the member named a campaign. If it answers that campaign support is unavailable, nothing was generated; tell them and ask.
-- `viuz_generate_image` makes one AI image into the library with no post around it. It spends one AI image, has no people and no text in it, and gives you an `asset_id` to use in a draft.
 
 ## Change a made post
 
